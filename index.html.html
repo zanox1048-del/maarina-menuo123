@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARINA - القائمة التفاعلية</title>
+    
+    <style>
+        /* -------------------------------------- */
+        /* الأنماط العامة وإخفاء الأقسام */
+        /* -------------------------------------- */
+        body {
+            font-family: 'Tahoma', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #f7f7f7; 
+            text-align: right;
+            direction: rtl;
+            
+            /* الصورة الخلفية التي طلبتها */
+            background-image: url('https://i.postimg.cc/x12swfXZ/Chat-GPT-Image-29-nwfmbr-2025-06-42-16-m.png'); 
+            background-size: cover;
+            background-attachment: fixed; 
+            background-position: center;
+            background-color: #000; 
+        }
+
+        .section-container {
+            min-height: 100vh;
+            display: none; 
+            position: relative;
+        }
+
+        /* -------------------------------------- */
+        /* الشاشة 1: العرض الترحيبي */
+        /* -------------------------------------- */
+        #welcome-section {
+            display: flex; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            
+            text-align: center;
+            padding: 20px;
+        }
+
+        #welcome-section h1 {
+            font-size: 4em;
+            color: #e0ac69;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.9);
+            margin-bottom: 20px;
+        }
+
+        #welcome-section p {
+            font-size: 1.5em;
+            color: #f7f7f7;
+            background: rgba(0, 0, 0, 0.5); 
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        
+        /* -------------------------------------- */
+        /* الشاشة 2: قائمة الطعام (المنيو) */
+        /* -------------------------------------- */
+        #menu-section {
+            grid-template-columns: 1fr; 
+            background-color: rgba(0, 0, 0, 0.9); 
+            padding: 20px;
+        }
+
+        @media (min-width: 768px) {
+            #menu-section {
+                grid-template-columns: 200px 1fr; 
+                display: grid; 
+            }
+        }
+        
+        /* القائمة الجانبية (الأقسام) */
+        #sidebar {
+            background-color: rgba(30, 30, 30, 0.9); 
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+        
+        .category-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #6f4e37; 
+            color: #f7f7f7;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .category-button:hover, .category-button.active {
+            background-color: #e0ac69; 
+            color: #111;
+        }
+
+        /* حاوية محتوى الأقسام */
+        #menu-content {
+            padding: 0 15px;
+        }
+        
+        .menu-category-content {
+            display: none; 
+        }
+        
+        .menu-category-content.active {
+            display: block; 
+        }
+
+        /* تنسيق الأصناف مع الصور */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 15px 10px;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.3);
+            transition: background-color 0.2s;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .item-content {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .item-image {
+            width: 70px; 
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-left: 15px;
+            border: 3px solid #e0ac69; 
+            box-shadow: 0 0 5px rgba(224, 172, 105, 0.7);
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .item-price {
+            color: #e0ac69;
+            font-weight: bold;
+            font-size: 1.4em;
+        }
+        
+        /* -------------------------------------- */
+        /* الشاشة 3: الدفع والملخص النهائي */
+        /* -------------------------------------- */
+        #checkout-section {
+            background-color: rgba(0, 0, 0, 0.9); 
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .continue-btn { /* نمط زر المتابعة الجديد */
+            background-color: #e0ac69;
+            color: #111;
+        }
+
+        .checkout-btn {
+            background-color: #25D366; 
+            color: white;
+            margin-top: 15px;
+        }
+        
+        .back-btn {
+            background-color: #888;
+            color: white;
+            margin-top: 15px;
+        }
+        
+        .back-btn:hover {
+            background-color: #666;
+        }
+
+        #final-order-summary {
+            padding: 15px;
+            border: 2px solid #e0ac69;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        #final-order-summary ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        #final-order-summary li {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="tel"],
+        .form-group textarea {
+            width: 95%; 
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.9); 
+            color: #333; 
+            font-size: 1em;
+            box-sizing: border-box; 
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-section" class="section-container">
+        <h1>مرحباً بكم</h1> 
+        <p>مرحباً بكم في الكوفي شوب. تفضل بتقديم طلبك الآن!</p>
+        <button class="main-button continue-btn" onclick="showSection('menu-section')">
+            ابدأ الطلب ☕
+        </button>
+    </div>
+
+    <div id="menu-section" class="section-container">
+        <div id="sidebar">
+            <button class="category-button active" onclick="showCategory('drinks')">☕ مشروبات</button>
+            <button class="category-button" onclick="showCategory('shisha')">💨 أراجيل</button>
+            <button class="category-button" onclick="showCategory('sweets')">🍰 حلويات</button>
+            
+            <button id="checkoutButton" class="main-button continue-btn" style="margin-top: 20px;" onclick="goToCheckout()">
+                متابعة وإنهاء الطلب (0 ₪) 
+            </button>
+        </div>
+
+        <div id="menu-content">
+            <h1>قائمة MARINA</h1>
+            <p style="color:#e0ac69;">الرجاء اختيار الأصناف</p>
+
+            <div id="drinks" class="menu-category-content active">
+                <h2>☕ مشروبات</h2>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="addItemToCart('هوت شوكليت', 10)">
+                        <div class="item-content">
+                             <img src="https://i.postimg.cc/zGrDbgQB/images-(5).jpg" alt="هوت شوكليت" class="item-image">
+                            <span class="item-name">هوت شوكليت</span>
+                        </div>
+                        <span class="item-price">10 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('ميلك شيك مع جميع أصنافه', 15)">
+                         <div class="item-content">
+                             <img src="https://i.postimg.cc/NGXw60mw/images.jpg" alt="ميلك شيك" class="item-image">
+                            <span class="item-name">ميلك شيك (جميع الأصناف)</span>
+                        </div>
+                        <span class="item-price">15 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('ايس تي', 7)">
+                        <div class="item-content">
+                             <img src="https://i.postimg.cc/8kMqF0gC/images-(1).jpg" alt="ايس تي" class="item-image">
+                            <span class="item-name">ايس تي</span>
+                        </div>
+                        <span class="item-price">7 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('ايس كوفي', 8)">
+                        <div class="item-content">
+                             <img src="https://i.postimg.cc/D0PjxR78/images-(2).jpg" alt="ايس كوفي" class="item-image">
+                            <span class="item-name">ايس كوفي</span>
+                        </div>
+                        <span class="item-price">8 ₪</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="shisha" class="menu-category-content">
+                <h2>💨 أراجيل</h2>
+                <div class="menu-list">
+                    <div class="menu-item" style="cursor: default; background: none; border: none; padding: 0 10px 15px;">
+                         <div class="item-content" style="justify-content: center; width: 100%;">
+                             <img src="https://i.postimg.cc/wTtRcLF7/images-(3).jpg" alt="أراجيل" class="item-image" style="width: 150px; height: auto;">
+                        </div>
+                        <span class="item-price" style="display: none;"></span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('أرجيلة تفاحتين', 10)">
+                        <span class="item-name">تفاحتين</span>
+                        <span class="item-price">10 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('أرجيلة ليمون ونعنع', 10)">
+                        <span class="item-name">ليمون ونعنع</span>
+                        <span class="item-price">10 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('أرجيلة كيف', 10)">
+                        <span class="item-name">كيف</span>
+                        <span class="item-price">10 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('أرجيلة بلوبري', 10)">
+                        <span class="item-name">بلوبري</span>
+                        <span class="item-price">10 ₪</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sweets" class="menu-category-content">
+                <h2>🍰 حلويات</h2>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="addItemToCart('ليزي كيك', 15)">
+                        <div class="item-content">
+                            <img src="https://i.postimg.cc/PqKqk52H/675.webp" alt="ليزي كيك" class="item-image">
+                            <span class="item-name">ليزي كيك</span>
+                        </div>
+                        <span class="item-price">15 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('كريب', 25)">
+                        <div class="item-content">
+                            <img src="https://i.postimg.cc/yNrkZN9S/sddefault.jpg" alt="كريب" class="item-image">
+                            <span class="item-name">كريب</span>
+                        </div>
+                        <span class="item-price">25 ₪</span>
+                    </div>
+                    <div class="menu-item" onclick="addItemToCart('فشافيش', 10)">
+                        <div class="item-content">
+                            <img src="https://i.postimg.cc/28FyxGvt/images-(4).jpg" alt="فشافيش" class="item-image">
+                            <span class="item-name">فشافيش</span>
+                        </div>
+                        <span class="item-price">10 ₪</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkout-section" class="section-container">
+        <h1>📝 إكمال الطلب والدفع</h1>
+
+        <div id="final-order-summary">
+            <h2>🛒 ملخص سلة التسوق</h2>
+            <ul id="final-cart-items">
+                </ul>
+            <div id="final-total-price" style="font-size: 1.8em; color: #25D366; text-align: center; padding-top: 10px; border-top: 1px dashed #e0ac69;">
+                المجموع الكلي: 0 ₪
+            </div>
+        </div>
+
+        <form id="whatsappOrderForm">
+            <h2>بيانات العميل</h2>
+            <div class="form-group">
+                <label for="customerName">الاسم الكامل:</label>
+                <input type="text" id="customerName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customerPhone">رقم الهاتف (للتواصل):</label>
+                <input type="tel" id="customerPhone" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customerAddress">العنوان / رقم الطاولة:</label>
+                <input type="text" id="customerAddress" required placeholder="مثال: رقم الطاولة 5 أو عنوان التوصيل">
+            </div>
+
+            <div class="form-group">
+                <label for="orderNotes">تفاصيل إضافية:</label>
+                <textarea id="orderNotes" rows="3" placeholder="ملاحظات حول الطلب أو أي تفضيلات خاصة..."></textarea>
+            </div>
+            
+            <button type="button" class="main-button checkout-btn" onclick="sendOrderToWhatsApp()">
+                إرسال الطلب (واتساب)
+            </button>
+            <button type="button" class="main-button back-btn" onclick="showSection('menu-section')">
+                العودة لتعديل الطلب
+            </button>
+        </form>
+    </div>
+    
+    <script>
+        let cart = [];
+        const whatsappNumber = '972592725351'; 
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section-container');
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'flex';
+        }
+        
+        function goToCheckout() {
+            if (cart.length === 0) {
+                alert('الرجاء اختيار صنف واحد على الأقل قبل الانتقال للدفع.');
+                return;
+            }
+            updateFinalSummary();
+            showSection('checkout-section');
+        }
+
+        function updateSummaryDisplay(containerId, totalPriceId) {
+            const container = document.getElementById(containerId);
+            const totalPriceDisplay = document.getElementById(totalPriceId);
+            let total = 0;
+            
+            container.innerHTML = ''; 
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `
+                    <span>${item.quantity} x ${item.name}</span> 
+                    <span>${itemTotal} ₪ 
+                        ${containerId !== 'final-cart-items' ? `<button class="remove-btn" onclick="removeItemFromCart(${index})">إزالة</button>` : ''}
+                    </span>
+                `;
+                container.appendChild(listItem);
+            });
+
+            totalPriceDisplay.innerHTML = `المجموع الكلي: ${total} ₪`;
+            
+            // تم تغيير ID الزر في القائمة الجانبية هنا
+            const checkoutButton = document.getElementById('checkoutButton'); 
+            if (checkoutButton) {
+                 checkoutButton.innerHTML = `متابعة وإنهاء الطلب (${total} ₪)`;
+            }
+
+            return total;
+        }
+
+        function updateFinalSummary() {
+             updateSummaryDisplay('final-cart-items', 'final-total-price');
+        }
+        
+        function addItemToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            
+            updateSummaryDisplay('hidden-cart-items', 'hidden-total-price'); 
+            alert(`✅ ${name} أضيف إلى السلة!`);
+        }
+
+        function removeItemFromCart(index) {
+            const item = cart[index];
+            
+            if (item.quantity > 1) {
+                item.quantity -= 1;
+            } else {
+                cart.splice(index, 1);
+            }
+            
+            updateFinalSummary(); 
+            updateSummaryDisplay('hidden-cart-items', 'hidden-total-price'); 
+        }
+
+        function showCategory(categoryId) {
+            const contents = document.querySelectorAll('.menu-category-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(categoryId).classList.add('active');
+            
+            const buttons = document.querySelectorAll('.category-button');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+            document.querySelector(`[onclick="showCategory('${categoryId}')"]`).classList.add('active');
+        }
+
+        function sendOrderToWhatsApp() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value; 
+            const notes = document.getElementById('orderNotes').value;
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            if (!name || !phone || !address) {
+                alert('الرجاء تعبئة جميع بيانات العميل.');
+                return;
+            }
+
+            let message = `*طلب جديد من قائمة MARINA Coffee Shop*\n\n`; 
+            message += `*==============================*\n`;
+            message += `*بيانات العميل:*\n`;
+            message += `الاسم: ${name}\n`;
+            message += `رقم الهاتف: ${phone}\n`;
+            message += `العنوان/الطاولة: ${address}\n`;
+            message += `*==============================*\n`;
+            
+            message += `*تفاصيل الأصناف المطلوبة:*\n`;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                message += `* ${item.quantity} x ${item.name} (${itemTotal} ₪)\n`;
+            });
+            
+            message += `*------------------------------*\n`;
+            message += `*المجموع الإجمالي: ${total} ₪*\n`;
+            message += `*==============================*\n`;
+
+            if (notes.trim() !== '') {
+                message += `*ملاحظات إضافية:*\n${notes}\n`;
+            }
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            window.open(whatsappURL, '_blank');
+            
+            cart = [];
+            document.getElementById('whatsappOrderForm').reset();
+            updateSummaryDisplay('hidden-cart-items', 'hidden-total-price'); 
+            showSection('welcome-section'); 
+        }
+        
+        window.onload = function() {
+            showSection('welcome-section');
+        };
+    </script>
+    
+    <div style="display:none;">
+        <ul id="hidden-cart-items"></ul>
+        <div id="hidden-total-price"></div>
+    </div>
+
+</body>
+</html>
